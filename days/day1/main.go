@@ -3,18 +3,20 @@ package main
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
+	"cmp"
 )
 
 func main() {
-	frequencyMap := make(map[string]int)
+	frequencyMap := make(map[int]int)
 	data, err := os.ReadFile("data/day1.txt")
 	if err != nil {
-		fmt.Print(err)
+		fmt.Println(err)
 	}
-	nums, err := dataToStringSlice(data)
+	nums, err := dataToIntSlice(data)
 	if err != nil {
-		fmt.Print(err)
+		fmt.Println(err)
 	}
 	for _, num := range nums {
 		if _, ok := frequencyMap[num]; !ok {
@@ -22,55 +24,63 @@ func main() {
 		}
 		frequencyMap[num]++
 	}
-	maxs, err := findMaxs(frequencyMap)
+	maxs := findMaxs(frequencyMap)
 	if err != nil {
-		fmt.Print(err)
+		fmt.Println(err)
 	}
-	fmt.Print(maxs[0] * maxs[1] * maxs[2])
+	mins := findMins(frequencyMap)
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println(maxs)
+	fmt.Printf("part one: %d\n", maxs[0]*maxs[1]*maxs[2])
+	fmt.Println(mins)
+	fmt.Printf("part two: %d\n", mins[0]*mins[1]*mins[2])
 }
 
-func dataToStringSlice(data []byte) ([]string, error) {
-	var numSlice []string
-	var num string
+func dataToIntSlice(data []byte) ([]int, error) {
+	var temp []string
+	var final []int
+	var s string
+	var num int
 	i := 0
 	for _, b := range data {
 		if i == 0 {
-			num = string(b)
+			s = string(b)
 			i++
 		} else if i < 3 {
-			num += string(b)
+			s += string(b)
 			i++
 		} else {
-			numSlice = append(numSlice, num)
+			temp = append(temp, s)
 			i = 0
+			num, _ = strconv.Atoi(s)
+			final = append(final, num)
 		}
+		
 	}
-	return numSlice, nil
+	return final, nil
 }
 
-func findMaxs(freq map[string]int) ([3]int, error) {
-	maxs := []int{0, 0, 0}
-	keysmax := [3]string{}
-	keyI := [3]int{}
+func findMaxs(freq map[int]int) []int {
+	pairs := make([][2]int, 0, len(freq))
 	for k, v := range freq {
-		if v > maxs[0] {
-			maxs[0] = v
-			keysmax[0] = k
-		} else if v > maxs[1] {
-			maxs[1] = v
-			keysmax[1] = k
-		} else if v > maxs[2] {
-			maxs[2] = v
-			keysmax[2] = k
-		}
+		pairs = append(pairs, [2]int{k, v})
 	}
-	for i := range keysmax {
-		num, err := strconv.Atoi(keysmax[i])
-		if err != nil {
-			return [3]int{}, err
-		}
-		keyI[i] = num
-	}
-
-	return keyI, nil
+	slices.SortFunc(pairs, func(a, b [2]int) int {
+		return cmp.Compare(b[1], a[1])
+	})
+	return []int{pairs[0][0], pairs[1][0], pairs[2][0]}
 }
+
+func findMins(freq map[int]int) []int {
+	pairs := make([][2]int, 0, len(freq))
+	for k, v := range freq {
+		pairs = append(pairs, [2]int{k, v})
+	}
+	slices.SortFunc(pairs, func(a, b [2]int) int {
+		return cmp.Compare(a[1], b[1])
+	})
+	return []int{pairs[0][0], pairs[1][0], pairs[2][0]}
+}
+
