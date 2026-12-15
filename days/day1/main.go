@@ -10,7 +10,7 @@ import (
 
 func main() {
 	frequencyMap := make(map[int]int)
-	data, err := os.ReadFile("data/day1.txt")
+	data, err := os.ReadFile("days/day1/data.txt")
 	if err != nil {
 		fmt.Println(err)
 	}
